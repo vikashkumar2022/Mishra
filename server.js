@@ -10,9 +10,9 @@ app.use(express.json());
 
 // User details (replace with your actual details)
 const USER_DETAILS = {
-    user_id: "vikas_mishra_29082001", // Replace with your actual name and DOB
-    email: "vikas.mishra@vit.ac.in", // Replace with your actual email
-    roll_number: "21BCE0001" // Replace with your actual roll number
+    user_id: "akshat_mishra_28122003", // Replace with your actual name and DOB
+    email: "akshatmishra2022@vitbhopal.ac.in", // Replace with your actual email
+    roll_number: "22BCE10217" // Replace with your actual roll number
 };
 
 // Helper function to check if a string is a number
@@ -35,7 +35,9 @@ function createAlternatingCaps(alphabets) {
     // Extract all alphabetic characters from the alphabets array
     let allChars = '';
     alphabets.forEach(item => {
-        for (let char of item) {
+        // Convert to string and extract only alphabetic characters
+        const str = String(item);
+        for (let char of str) {
             if (/[a-zA-Z]/.test(char)) {
                 allChars += char.toLowerCase();
             }
@@ -93,8 +95,29 @@ app.post('/bfhl', (req, res) => {
                 }
             } else if (isAlphabet(str)) {
                 alphabets.push(str.toUpperCase());
-            } else if (isSpecialCharacter(str)) {
-                specialCharacters.push(str);
+            } else {
+                // Check if it contains any alphabetic characters
+                let hasAlpha = false;
+                let hasSpecial = false;
+                
+                for (let char of str) {
+                    if (/[a-zA-Z]/.test(char)) {
+                        hasAlpha = true;
+                    } else if (!/[0-9]/.test(char)) {
+                        hasSpecial = true;
+                    }
+                }
+                
+                if (hasAlpha && !hasSpecial) {
+                    // String with only letters (like "ABcD")
+                    alphabets.push(str.toUpperCase());
+                } else if (!hasAlpha) {
+                    // String with only special characters
+                    specialCharacters.push(str);
+                } else {
+                    // Mixed string - treat as special
+                    specialCharacters.push(str);
+                }
             }
         });
 
