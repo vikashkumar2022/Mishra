@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFHL API Tester</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-case {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            background: #e9f7ef;
+            border: 1px solid #27ae60;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .error {
+            background: #fadbd8;
+            border: 1px solid #e74c3c;
+            color: #c0392b;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>BFHL API Tester</h1>
+        <p>Testing the VIT Full Stack Question Paper API</p>
+        
+        <div class="test-case">
+            <h3>Custom Test</h3>
+            <label>Enter data array (comma-separated):</label>
+            <input type="text" id="customInput" placeholder='a,1,334,4,R,$' value='a,1,334,4,R,$'>
+            <button onclick="testCustom()">Test Custom Data</button>
+            <div id="customResult"></div>
+        </div>
+        
+        <div class="test-case">
+            <h3>Example A</h3>
+            <p>Input: ["a","1","334","4","R", "$"]</p>
+            <button onclick="testExampleA()">Test Example A</button>
+            <div id="resultA"></div>
+        </div>
+        
+        <div class="test-case">
+            <h3>Example B</h3>
+            <p>Input: ["2","a", "y", "4", "&", "-", "*", "5","92","b"]</p>
+            <button onclick="testExampleB()">Test Example B</button>
+            <div id="resultB"></div>
+        </div>
+        
+        <div class="test-case">
+            <h3>Example C</h3>
+            <p>Input: ["A","ABcD","DOE"]</p>
+            <button onclick="testExampleC()">Test Example C</button>
+            <div id="resultC"></div>
+        </div>
+        
+        <div class="test-case">
+            <h3>GET Endpoint Test</h3>
+            <button onclick="testGet()">Test GET /bfhl</button>
+            <div id="getResult"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+        
+        async function callAPI(data, resultElement) {
+            try {
+                resultElement.className = 'result';
+                resultElement.textContent = 'Testing...';
+                
+                const response = await fetch(`${API_BASE}/bfhl`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ data })
+                });
+                
+                const result = await response.json();
+                resultElement.textContent = JSON.stringify(result, null, 2);
+                
+                if (result.is_success) {
+                    resultElement.className = 'result';
+                } else {
+                    resultElement.className = 'result error';
+                }
+                
+            } catch (error) {
+                resultElement.className = 'result error';
+                resultElement.textContent = `Error: ${error.message}`;
+            }
+        }
+        
+        function testCustom() {
+            const input = document.getElementById('customInput').value;
+            const data = input.split(',').map(item => item.trim());
+            const resultElement = document.getElementById('customResult');
+            callAPI(data, resultElement);
+        }
+        
+        function testExampleA() {
+            const data = ["a","1","334","4","R", "$"];
+            const resultElement = document.getElementById('resultA');
+            callAPI(data, resultElement);
+        }
+        
+        function testExampleB() {
+            const data = ["2","a", "y", "4", "&", "-", "*", "5","92","b"];
+            const resultElement = document.getElementById('resultB');
+            callAPI(data, resultElement);
+        }
+        
+        function testExampleC() {
+            const data = ["A","ABcD","DOE"];
+            const resultElement = document.getElementById('resultC');
+            callAPI(data, resultElement);
+        }
+        
+        async function testGet() {
+            try {
+                const resultElement = document.getElementById('getResult');
+                resultElement.className = 'result';
+                resultElement.textContent = 'Testing...';
+                
+                const response = await fetch(`${API_BASE}/bfhl`);
+                const result = await response.json();
+                resultElement.textContent = JSON.stringify(result, null, 2);
+                
+            } catch (error) {
+                const resultElement = document.getElementById('getResult');
+                resultElement.className = 'result error';
+                resultElement.textContent = `Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
